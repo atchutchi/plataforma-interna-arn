@@ -1,5 +1,7 @@
 # Plataforma interna da ARN
 
+Estado do piloto de leitura em 7 de dezembro de 2026. A migração institucional chegou a `complete` no .205 e a manutenção continua activa. A entrada com uma conta Google institucional e a abertura aos leitores continuam pendentes. O [registo de homologação do piloto](docs/entrega/piloto-leitura-205-2026-12-07.md) actualiza as referências anteriores à migração por executar.
+
 Portal WordPress da ARN para notícias, documentos, comunicação interna, calendário, tarefas e serviços administrativos. O objectivo de entrega inclui F1, F2 e integração com Google Calendar. Ainda não está pronto para deploy.
 
 Este README apresenta o estado actual e o trabalho necessário para concluir o site. Os requisitos, decisões, histórias e fontes estão em [Requisitos da plataforma](docs/requisitos-plataforma.md). Os relatórios de cada módulo guardam a evidência. O histórico de comandos, contagens antigas, prompts e atribuições ultrapassadas foi retirado daqui e permanece no histórico Git.

@@ -1,5 +1,7 @@
 # Homologação da guarda, permissões e restauro no .205
 
+Para os resultados comunicados até 7 de dezembro, consultar o [registo de homologação do piloto de leitura](piloto-leitura-205-2026-12-07.md). A matriz deste guião descreve o plano original de novembro.
+
 Preparação de 12 de novembro de 2026. A PR #85 foi integrada em cfe21528ec9e2aee4fa0353a23bacbe8af154b53 após revisão e CI verde. Este guião não executa deploy nem autoriza a abertura do serviço. Todos os resultados da matriz abaixo estão por executar no IIS/MySQL do destino. Os ensaios do laboratório estão em [migrações institucionais](migracoes-institucionais.md).
 
 ## Âmbito e sequência
