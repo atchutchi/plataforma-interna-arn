@@ -41,3 +41,17 @@ Regressões de migrações anteriores: 109 verificações. Identidade institucio
 O ensaio visual em 127.0.0.1:8890 usa uma página descartável, dados fictícios e os assets reais compilados. Verifica leitura, pesquisa, limpeza, destaque seguinte, foco apenas no destaque visível, largura móvel, teclado, texto ampliado a 200% e movimento reduzido. O cabeçalho adapta-se a uma segunda linha quando o texto ampliado o exige. Esta prova visual não equivale a login Google real ou homologação HTTP no IIS.
 
 A gestão editorial institucional ainda precisa de adaptação própria. Os comandos e formulários editoriais existentes continuam restritos ao laboratório. Esta entrega conclui a leitura institucional no painel, não todos os módulos da plataforma. OAuth real, provisionamento institucional aprovado, organograma, media, Calendar, permissões efectivas IIS, restauro e piloto continuam sujeitos aos respectivos critérios de entrada em serviço. Nenhum dado do laboratório deve ser transportado para produção.
+
+## Design e capas dos comunicados
+
+No telemóvel, uma barra reúne a marca e a saída da sessão. A pesquisa aparece logo abaixo do título. No desktop, o destaque coloca texto e imagem lado a lado. O botão «Ler comunicado» abre o artigo correspondente na lista. O carrossel indica a posição actual e permite navegação manual.
+
+| Telemóvel | Desktop |
+| --- | --- |
+| ![Destaque com fotografia editorial no telemóvel](painel-mobile.webp) | ![Destaque com ilustração automática no desktop](painel-desktop.webp) |
+
+Na gestão local de Comunicados, abre o formulário de criação ou revisão e escolhe «Imagem de capa». A galeria inclui as fotografias «Sessão de formação» e «Encontro de trabalho». A opção «Automática (ImageGen)» escolhe entre as ilustrações da antena e da leitura a partir do identificador do comunicado. O destaque e a miniatura usam a mesma imagem, mesmo que a pesquisa ou a paginação altere a posição do comunicado.
+
+A escolha faz parte da versão editorial e segue o circuito de aprovação do texto. Uma revisão em rascunho conserva a capa publicada até à aprovação. Os registos anteriores conservam o formato armazenado e recebem a capa automática na apresentação. Os quatro recursos WebP ficam no tema e são servidos localmente.
+
+A pré-visualização usou dois comunicados fictícios. Em Chrome, a 320, 390 e 1440 px, verificaram-se a troca de fotografia, a reposição da capa automática, a persistência após actualizar a página e a largura do painel. A demonstração visual usou uma sessão local. A validação integral do circuito com contas editoriais e base de dados institucional continua pendente.

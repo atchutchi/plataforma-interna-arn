@@ -31,6 +31,7 @@ $labels       = array(
 );
 $field_labels = array(
 	'title'              => 'Título',
+	'cover'              => 'Imagem de capa',
 	'body'               => 'Texto do comunicado',
 	'description'        => 'Descrição do evento',
 	'audience'           => 'Audiência',
@@ -133,6 +134,8 @@ else :
 			if ( in_array( $key, array( 'body', 'description' ), true ) ) :
 				?>
 				<textarea id="f112-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $key ); ?>" rows="8" maxlength="10000" required <?php echo $model['errors'] ? 'aria-describedby="f112-errors"' : ''; ?>><?php echo esc_textarea( $fields[ $key ] ); ?></textarea>
+<?php elseif ( 'cover' === $key ) : ?>
+	<?php require __DIR__ . '/notice-cover.php'; ?>
 <?php elseif ( in_array( $key, array( 'audience', 'circuit', 'mode', 'all_day' ), true ) ) : ?>
 	<?php
 	$choices = match ( $key ) {
@@ -163,7 +166,7 @@ else :
 	<?php
 	foreach ( $choices as $value => $label ) :
 		?>
-	<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $fields[ $key ], (string) $value ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select>
+	<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $fields[ $key ] ?? '', (string) $value ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select>
 <?php else : ?>
 	<?php $hint = in_array( $key, array( 'start_at', 'end_at', 'valid_until' ), true ) ? 'AAAA-MM-DDTHH:MM:SSZ, por exemplo 2030-01-15T10:00:00Z.' : ( in_array( $key, array( 'start_date', 'end_date_exclusive' ), true ) ? 'AAAA-MM-DD. Em dias inteiros, o fim exclusivo é o primeiro dia que já não integra o evento.' : ( 'url' === $key ? 'Endereço HTTPS absoluto. Não é consultado automaticamente.' : '' ) ); ?>
 <input type="<?php echo 'url' === $key ? 'url' : 'text'; ?>" id="f112-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $fields[ $key ] ); ?>" maxlength="

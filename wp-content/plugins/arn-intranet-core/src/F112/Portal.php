@@ -222,6 +222,7 @@ final class Portal {
 		$fields             = $version->content->toArray();
 		$fields['audience'] = $version->content->audience->unit_id ?? 'all';
 		if ( $aggregate instanceof Notice ) {
+			$fields['cover']       = $version->content->cover;
 			$fields['valid_until'] = null === $fields['valid_until'] ? '' : gmdate( 'Y-m-d\TH:i:s\Z', $fields['valid_until'] );
 		} else {
 			$fields['all_day'] = $fields['all_day'] ? '1' : '0';

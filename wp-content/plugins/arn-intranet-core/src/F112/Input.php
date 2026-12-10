@@ -16,7 +16,7 @@ use InvalidArgumentException;
 
 // phpcs:disable Squiz.Commenting, WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Pure closed input contracts.
 final class Input {
-	public const NOTICE_FIELDS = array( 'title', 'body', 'audience', 'circuit', 'valid_until' );
+	public const NOTICE_FIELDS = array( 'title', 'body', 'audience', 'circuit', 'valid_until', 'cover' );
 	public const EVENT_FIELDS  = array( 'title', 'description', 'audience', 'mode', 'location', 'url', 'all_day', 'start_at', 'end_at', 'start_date', 'end_date_exclusive' );
 
 	public static function id( mixed $value ): ?int {
@@ -83,6 +83,9 @@ final class Input {
 				$expected   = array_merge( $expected, in_array( $operation, array( 'approve', 'reject', 'return' ), true ) ? array( 'version', 'token' ) : array( 'revision' ) );
 			}
 		}
+		if ( 'communications' === $module && ! array_key_exists( 'cover', $post ) ) {
+			$expected = array_diff( $expected, array( 'cover' ) );
+		}
 		if ( count( $expected ) !== count( $post ) || array_diff( $expected, array_keys( $post ) ) || '' === ( $post['nonce'] ?? '' ) || strlen( $post['nonce'] ) > 200 ) {
 			return false;
 		}
@@ -99,7 +102,7 @@ final class Input {
 			'all' => Audience::all(), 'LAB-A' => Audience::unit( 'LAB-A' ), 'LAB-B' => Audience::unit( 'LAB-B' ), default => throw new InvalidArgumentException( 'Escolhe uma audiência válida.' ) };
 		if ( 'communications' === $module ) {
 			$expiry = '' === $data['valid_until'] ? null : self::utc( $data['valid_until'] );
-			return new NoticeContent( $data['title'], $data['body'], $audience, $data['circuit'], $expiry );
+			return new NoticeContent( $data['title'], $data['body'], $audience, $data['circuit'], $expiry, $data['cover'] ?? '' );
 		}
 		if ( 'calendar' !== $module || ! in_array( $data['all_day'], array( '0', '1' ), true ) ) {
 			throw new InvalidArgumentException( 'Verifica o tipo de intervalo.' );
@@ -127,6 +130,9 @@ final class Input {
 			} catch ( InvalidArgumentException ) {
 				$errors[ $key ] = 'Preenche este campo com texto válido, até ' . $limit . ' caracteres.';
 			}
+		}
+		if ( 'communications' === $module && '' !== ( $data['cover'] ?? '' ) && ! isset( NoticeContent::COVERS[ $data['cover'] ] ) ) {
+			$errors['cover'] = 'Escolhe uma imagem da galeria ou a capa automática.';
 		}
 		if ( isset( $data['audience'] ) && ! in_array( $data['audience'], array( 'all', 'LAB-A', 'LAB-B' ), true ) ) {
 			$errors['audience'] = 'Escolhe uma audiência da lista.';
