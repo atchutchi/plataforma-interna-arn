@@ -45,7 +45,7 @@ final class InstitutionalPanel {
 			'title'   => $version->content->title,
 			'body'    => $version->content->body,
 			'version' => $version->number,
-		);
+		) + ( '' === $version->content->cover ? array() : array( 'cover' => $version->content->cover ) );
 	}
 
 	/** Cursor is an object ID, not an offset into private rows. No private counts. */

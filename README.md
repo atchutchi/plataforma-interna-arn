@@ -6,6 +6,9 @@ Este README apresenta o estado actual e o trabalho necessário para concluir o s
 
 Nova parcela institucional: [painel, sessão e leitura de comunicados](docs/entrega/painel-institucional.md). Liga a sessão Google persistente e as permissões ao conteúdo publicado para toda a instituição. Inclui interface shadcn/React no tema WordPress, pesquisa na página, destaques manuais, acordeões e leitura sem JavaScript. As migrações criam apenas schema vazio sob manutenção exclusiva com recibos e retoma. Audiências por unidade e gestão editorial institucional continuam bloqueadas. Esta entrega não abre o .205 nem transfere dados do laboratório.
 
+O painel de comunicados apresenta pesquisa no topo, destaques ilustrados e miniaturas na lista. A gestão editorial local permite escolher uma capa por versão ou usar uma das ilustrações do ImageGen. [Ver o design no telemóvel e no desktop e consultar o funcionamento das capas](docs/entrega/painel-institucional.md#design-e-capas-dos-comunicados).
+
+
 ## Entrada em serviço
 
 Seguir o [plano de entrada em serviço](docs/entrega/plano-entrada-servico.md). O DNS interno 192.168.17.151 serve arn.local. O servidor da plataforma é 192.168.17.205, fora do domínio, com Windows Server 2019 e IIS em execução. O nome plataforma-arn.duckdns.org está reservado. Em 10 de novembro, o responsável confirmou a página de teste HTTPS. DNS interno, certificado de produção e associação SNI foram configurados. A [tarefa de renovação](docs/entrega/renovacao-https.md) foi criada pelo responsável, que confirmou execução pelo Agendador com 0x0. A renovação efectiva quando devida e os alertas continuam por verificar. Criação do cliente OAuth, login institucional e isolamento externo continuam por demonstrar. A proposta arn.gw foi abandonada por falta de acesso à sua gestão.
