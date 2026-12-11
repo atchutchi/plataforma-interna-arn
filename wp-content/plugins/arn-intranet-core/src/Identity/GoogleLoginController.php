@@ -77,15 +77,28 @@ final class GoogleLoginController {
 	public static function institutionalMode(): bool {
 		return defined( 'ARN_INSTITUTIONAL_IDENTITY_ENABLED' ) && true === ARN_INSTITUTIONAL_IDENTITY_ENABLED;
 	}
-	/** Fonte comum às sessões e ao callback. Não instala tabelas ou cria contas. */
-	public static function institutionalSource(): ?PrincipalSource {
+	/** Fonte comum às sessões e ao callback. Não instala tabelas ou cria contas.
+	 *
+	 * @param IdentityWpdb|null $connection Ligação do módulo para revalidar na mesma transacção.
+	 */
+	public static function institutionalSource( ?IdentityWpdb $connection = null ): ?PrincipalSource {
 		if ( ! self::institutionalMode() ) {
 			return null; }
 		try {
 			global $wpdb;
-			$database = new IdentityWpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
-			$database->set_prefix( $wpdb->prefix );
-			return new PrincipalSource( new WpdbIdentityLinkRepository( $database ), new WpdbAuthorizationRepository( $database ), static fn(): bool => self::institutionalMode() && class_exists( \GuzzleHttp\Client::class ) && null !== self::configuration(), static fn(): int => time() );
+			$database = $connection ?? new IdentityWpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+			if ( null === $connection ) {
+				$database->set_prefix( $wpdb->prefix );
+			}
+			$auth = new WpdbAuthorizationRepository( $database );
+			return new PrincipalSource(
+				new WpdbIdentityLinkRepository( $database ),
+				$auth,
+				static fn(): bool => self::institutionalMode() && class_exists( \GuzzleHttp\Client::class ) && null !== self::configuration(),
+				static fn(): int => time(),
+				null,
+				null === $connection ? null : static fn( int $id ) => $database->inTransaction() ? $auth->findInTransaction( $id ) : $auth->find( $id )
+			);
 		} catch ( Throwable ) {
 			return null;
 		}

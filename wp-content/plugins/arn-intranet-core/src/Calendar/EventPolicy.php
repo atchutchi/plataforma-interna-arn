@@ -23,7 +23,7 @@ final class EventPolicy {
 	 */
 	public static function read( Event $event, ActorContext $actor, int $now ): bool {
 		$public = $event->published();
-		return null !== $public && $now >= $event->published_at && $actor->receives( $public->content->audience, $now ) && $actor->allows( Action::ReadContent, Scope::own(), $actor->id(), $now );
+		return null !== $public && ( null === $actor->principal || ( null === $event->unit_id && null === $public->content->audience->unit_id ) ) && $now >= $event->published_at && $actor->receives( $public->content->audience, $now ) && $actor->allows( Action::ReadContent, Scope::own(), $actor->id(), $now );
 	}
 
 	/** Only an explicit current manager can act in this immutable owner scope.
@@ -39,6 +39,9 @@ final class EventPolicy {
 			return false;
 		}
 		$audience = $event->latest()->content->audience;
+		if ( null !== $actor->principal && ( null !== $event->unit_id || null !== $audience->unit_id ) ) {
+			return false;
+		}
 		if ( null !== $audience->unit_id && ! in_array( $audience->unit_id, $actor->active_units, true ) ) {
 			return false;
 		}

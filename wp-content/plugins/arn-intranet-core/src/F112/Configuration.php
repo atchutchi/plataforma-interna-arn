@@ -23,6 +23,21 @@ final class Configuration {
 		return 'local' === $environment && true === $module && true === $fictional && true === $authorization && true === $organization;
 	}
 
+	/** Independent opt-in for the Google-backed calendar. */
+	public static function institutionalCalendar(): bool {
+		return defined( 'ARN_INSTITUTIONAL_CALENDAR_ENABLED' ) && true === ARN_INSTITUTIONAL_CALENDAR_ENABLED;
+	}
+
+	/** Calendar uses the institutional boundary when selected, even with lab flags present.
+	 *
+	 * @param string $module Module name.
+	 */
+	public static function available( string $module ): bool {
+		return 'calendar' === $module && self::institutionalCalendar()
+			? \Arn\Intranet\Identity\GoogleLoginController::institutionalMode()
+			: self::current( $module );
+	}
+
 	/** A closed module name resolves one independent flag.
 	 *
 	 * @param string $module communications/calendar.

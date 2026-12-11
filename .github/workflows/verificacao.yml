@@ -72,6 +72,7 @@ jobs:
       - run: npm run test:institutional-identity:integration
       - run: npm run test:institutional-migrations:integration
       - run: npm run test:institutional-panel:integration
+      - run: npm run test:institutional-calendar:integration
       - run: npm run test:oidc:integration
       - run: npm run test:authorization:integration
       - run: npm run test:identity-connection:integration

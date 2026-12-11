@@ -58,6 +58,12 @@ final class InstitutionalPage {
 		$data['home_url']   = add_query_arg( 'arn_panel', '1', home_url( '/' ) );
 		$data['logout_url'] = wp_logout_url( home_url( '/' ) );
 		$data['logo_url']   = get_theme_file_uri( 'assets/images/arn-logo.png' );
+		if ( \Arn\Intranet\F112\Configuration::institutionalCalendar() ) {
+			$destinations = \Arn\Intranet\F112\Navigation::destinations();
+			if ( isset( $destinations['calendar'] ) ) {
+				$data['calendar_url'] = $destinations['calendar']['url'];
+			}
+		}
 		unset( $data['next'] );
 		status_header( 200 );
 		wp_enqueue_style( 'arn-panel', get_theme_file_uri( 'assets/panel/panel.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/panel/panel.css' ) ) );

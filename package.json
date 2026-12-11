@@ -65,6 +65,7 @@
     "test:media-processing:integration": "node scripts/wp-env.mjs --tests run cli --env-cwd=arn-repo wp eval-file tests/integration/media-processing.php --user=admin",
     "test:tickets:integration": "node scripts/wp-env.mjs --tests run cli --env-cwd=arn-repo wp --require=tests/integration/tickets-cli-bootstrap.php eval-file tests/integration/tickets.php --user=admin",
     "test:leave:integration": "node scripts/wp-env.mjs --tests run cli --env-cwd=arn-repo wp --require=tests/integration/requests-cli-bootstrap.php eval-file tests/integration/leave.php --user=admin",
+    "test:institutional-calendar:integration": "node scripts/wp-env.mjs --tests run cli --env-cwd=arn-repo wp eval-file tests/integration/institutional-calendar.php --user=admin",
     "test:institutional-panel:integration": "node scripts/wp-env.mjs --tests run cli --env-cwd=arn-repo wp eval-file tests/integration/institutional-panel.php --user=admin"
   },
   "devDependencies": {

@@ -23,7 +23,7 @@ use Throwable;
 final class EventRepository {
 	private readonly EventSchema $schema;
 
-	public function __construct( private readonly IdentityWpdb $database, private readonly CurrentActor $actors, private readonly Closure $clock, private readonly string $token_secret ) {
+	public function __construct( private readonly IdentityWpdb $database, private readonly CurrentActor|InstitutionalActor $actors, private readonly Closure $clock, private readonly string $token_secret ) {
 		if ( $actors->connection() !== $database || 'calendar' !== $actors->module || strlen( $token_secret ) < 32 ) {
 			throw new RuntimeException( 'Composição de eventos inválida.' );
 		}
@@ -426,7 +426,7 @@ final class EventRepository {
 	}
 
 	private function transaction( Closure $operation ): mixed {
-		if ( ! Configuration::current( 'calendar' ) ) {
+		if ( $this->actors instanceof InstitutionalActor ? ! Configuration::available( 'calendar' ) || ! Configuration::institutionalCalendar() : ! Configuration::current( 'calendar' ) ) {
 			self::denied();
 		}
 		$previous = $this->database->suppress_errors( true );
@@ -447,7 +447,10 @@ final class EventRepository {
 				if ( ! $actor instanceof ActorContext || ! is_int( $now ) || ! $actor->valid( $now ) ) {
 					self::denied();
 				}
-				$result = $operation( $actor, $recipients, $now );
+				$result = $operation( $actor, $this->actors instanceof InstitutionalActor ? array() : $recipients, $now );
+				if ( $this->actors instanceof InstitutionalActor && ! $this->actors->unchanged( $actor ) ) {
+					self::denied();
+				}
 				$this->execute( 'COMMIT' );
 				return $result;
 			} catch ( DomainException | InvalidArgumentException $error ) {

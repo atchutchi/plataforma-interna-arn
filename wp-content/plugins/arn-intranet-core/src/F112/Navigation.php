@@ -52,7 +52,7 @@ final class Navigation {
 			'communications' => 'Comunicados',
 			'calendar'       => 'Calendário',
 		) as $module => $label ) {
-			if ( ! Configuration::current( $module ) || ! ( new Portal( $module ) )->readable() ) {
+			if ( ! Configuration::available( $module ) || ! ( new Portal( $module ) )->readable() ) {
 				continue;
 			}
 			$post = get_page_by_path( $pages->slug( $module ), OBJECT, 'page' );

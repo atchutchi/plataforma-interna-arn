@@ -61,7 +61,7 @@ final class Controller {
 			return;
 		}
 		self::privateHeaders();
-		if ( ! Configuration::current( $module ) ) {
+		if ( ! Configuration::available( $module ) ) {
 			self::refuse();
 		}
 		$get   = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Strict read allowlist.

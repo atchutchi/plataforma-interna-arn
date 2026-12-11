@@ -45,7 +45,7 @@ final class ManagementPage {
 			return;
 		}
 		Controller::privateHeaders();
-		if ( ! Configuration::current( $module ) ) {
+		if ( ! Configuration::available( $module ) ) {
 			Controller::refuse();
 		}
 		$get  = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Closed query and business check below.

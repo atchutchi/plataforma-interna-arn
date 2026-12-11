@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Arn\Intranet\F112;
 
 use Arn\Intranet\Authorization\Action;
+use Arn\Intranet\Identity\Institutional\Principal;
 use Arn\Intranet\Authorization\AuthorizationPolicy;
 use Arn\Intranet\Authorization\Request;
 use Arn\Intranet\Authorization\Scope;
@@ -41,8 +42,9 @@ final readonly class ActorContext {
 	 * @param array                 $session Native local session metadata.
 	 * @param array                 $units Membership IDs.
 	 * @param array                 $active_units Current active leaf IDs.
+	 * @param Principal|null        $principal   Google session validated by the server source.
 	 */
-	public function __construct( public AuthorizationSnapshot $snapshot, array $session, array $units, array $active_units ) {
+	public function __construct( public AuthorizationSnapshot $snapshot, array $session, array $units, array $active_units, public ?Principal $principal = null ) {
 		$proof = array();
 		foreach ( array( 'arn_authz_local', 'arn_authz_user_id', 'arn_authz_revision', 'expiration' ) as $key ) {
 			if ( array_key_exists( $key, $session ) ) {
@@ -78,7 +80,9 @@ final readonly class ActorContext {
 	public function valid( int $now ): bool {
 		return $now >= 0 && $this->unitsValid()
 			&& ( ! array_key_exists( 'expiration', $this->session ) || ( is_int( $this->session['expiration'] ) && $now < $this->session['expiration'] ) )
-			&& LocalAccountSessionPolicy::valid( $this->snapshot, $this->id(), $this->session, true );
+			&& ( null === $this->principal
+				? LocalAccountSessionPolicy::valid( $this->snapshot, $this->id(), $this->session, true )
+				: $this->principal->user_id === $this->id() && $this->principal->authorization_revision === $this->snapshot->revision );
 	}
 
 	/** Validate server memberships without inventing session evidence.
