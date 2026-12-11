@@ -66,7 +66,7 @@ $proof        = static function ( string $operation ) use ( $hidden, $module, $r
 };
 ?>
 <div class="wrap arn-f112-admin">
-<header class="arn-f112-admin-heading"><h1><?php echo esc_html( $f112_title ); ?></h1><p>Gestão local com contas e conteúdos fictícios. As alterações confirmadas ficam auditadas.</p><p><a href="<?php echo esc_url( $back ); ?>">Todos os resultados</a></p></header>
+<header class="arn-f112-admin-heading"><h1><?php echo esc_html( $f112_title ); ?></h1><p><?php echo esc_html( $calendar && \Arn\Intranet\F112\Configuration::institutionalCalendar() ? 'Gestão de eventos para toda a ARN. As alterações ficam auditadas.' : 'Gestão local com contas e conteúdos fictícios. As alterações confirmadas ficam auditadas.' ); ?></p><p><a href="<?php echo esc_url( $back ); ?>">Todos os resultados</a></p></header>
 <?php
 if ( $model['errors'] ) :
 	?>

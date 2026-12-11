@@ -9,16 +9,16 @@ declare(strict_types=1);
 namespace Arn\Intranet\F112;
 
 use Arn\Intranet\Authorization\{Action, Scope};
-use Arn\Intranet\Calendar\{Event, EventContent, EventPolicy, EventRepository, EventSchema, AgendaSelection};
+use Arn\Intranet\Calendar\{Event, EventContent, EventPolicy, EventRepository, EventSchema, AgendaSelection, InstitutionalActor};
 use Arn\Intranet\Communications\{Notice, NoticeContent, NoticePolicy, NoticeRepository, NoticeSchema, NoticeSelection, DecisionToken};
-use Arn\Intranet\Identity\IdentityWpdb;
+use Arn\Intranet\Identity\{GoogleLoginController, IdentityWpdb};
 use DomainException;
 use Throwable;
 
 // phpcs:disable Squiz.Commenting, WordPress.Security.EscapeOutput.ExceptionNotEscaped -- No factory installs or repairs resources.
 final class Portal {
 	public static function available( string $module, ?string $prefix = null ): bool {
-		return Configuration::current( $module ) && InstallationState::ready( $module, $prefix );
+		return Configuration::available( $module ) && ( ( 'calendar' === $module && Configuration::institutionalCalendar() ) || InstallationState::ready( $module, $prefix ) );
 	}
 	public static function register(): void {
 		Controller::register();
@@ -44,7 +44,7 @@ final class Portal {
 		}
 		$module = $attributes['module'];
 		$model  = Controller::model( $module );
-		if ( ( new Pages() )->viewFor( get_post() ) !== $module || ! Configuration::current( $module ) || null === $model ) {
+		if ( ( new Pages() )->viewFor( get_post() ) !== $module || ! Configuration::available( $module ) || null === $model ) {
 			return '';
 		}
 		ob_start();
@@ -66,7 +66,7 @@ final class Portal {
 	}
 
 	private function prepare(): bool {
-		if ( ! Configuration::current( $this->module ) ) {
+		if ( ! Configuration::available( $this->module ) ) {
 			return false;
 		}
 		if ( null !== $this->context ) {
@@ -76,8 +76,9 @@ final class Portal {
 			return false;
 		}
 		try {
-			$roster = LocalRoster::resolve();
-			if ( ! isset( $roster[ get_current_user_id() ] ) ) {
+			$institutional = 'calendar' === $this->module && Configuration::institutionalCalendar();
+			$roster        = $institutional ? array() : LocalRoster::resolve();
+			if ( ! $institutional && ! isset( $roster[ get_current_user_id() ] ) ) {
 				return false;
 			}
 			global $wpdb;
@@ -85,8 +86,12 @@ final class Portal {
 			$this->connection = $db;
 			$db->set_prefix( $wpdb->prefix );
 			$db->suppress_errors( true );
+			$source = $institutional ? GoogleLoginController::institutionalSource( $db ) : null;
+			if ( $institutional && null === $source ) {
+				throw new DomainException( 'Acesso ao Calendário indisponível.' );
+			}
 			$clock   = static fn(): int => time();
-			$actors  = new CurrentActor( $db, $this->module, $roster, $clock );
+			$actors  = null === $source ? new CurrentActor( $db, $this->module, $roster, $clock ) : new InstitutionalActor( $db, $source, $clock );
 			$context = $actors->read();
 			if ( null === $context ) {
 				$this->connection->close();
@@ -125,7 +130,7 @@ final class Portal {
 	}
 
 	public function notices( int $page ): ?array {
-		if ( ! $this->readable() ) {
+		if ( ! $this->readable() || null !== $this->context->principal ) {
 			return null;
 		}
 		$notices = $this->repository->notices();
@@ -140,7 +145,7 @@ final class Portal {
 	}
 
 	public function markRead( int $id ): void {
-		if ( ! $this->readable() ) {
+		if ( ! $this->readable() || null !== $this->context->principal ) {
 			throw new DomainException( 'Operação F112 recusada.' );
 		}
 		$this->repository->markRead( $id );
@@ -151,7 +156,7 @@ final class Portal {
 			return array();
 		}
 		$options = array();
-		foreach ( array( 'LAB-A', 'LAB-B', 'all' ) as $audience ) {
+		foreach ( null === $this->context->principal ? array( 'LAB-A', 'LAB-B', 'all' ) : array( 'all' ) as $audience ) {
 			$target = 'all' === $audience ? Audience::all() : Audience::unit( $audience );
 			if ( 'communications' === $this->module ) {
 				$circuits = 'all' === $audience ? array( 'institutional-review' ) : array( 'team-direct', 'institutional-review' );

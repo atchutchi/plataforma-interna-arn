@@ -28,6 +28,7 @@ final class PrincipalSource {
 		private readonly Closure $enabled,
 		private readonly Closure $clock,
 		?Closure $session_reader = null,
+		private readonly ?Closure $snapshot_reader = null,
 	) {
 		$this->session_reader = $session_reader ?? static function ( int $user_id, string $token ): ?array {
 			$manager = WP_Session_Tokens::get_instance( $user_id );
@@ -40,7 +41,7 @@ final class PrincipalSource {
 			if ( $user_id < 1 || true !== ( $this->enabled )() ) {
 				return null; }
 			$link     = $this->links->findForUser( $user_id );
-			$snapshot = $this->authorization->find( $user_id );
+			$snapshot = null === $this->snapshot_reader ? $this->authorization->find( $user_id ) : ( $this->snapshot_reader )( $user_id );
 			if ( null === $link || null === $snapshot || $link->user_id !== $user_id || $snapshot->user_id !== $user_id || ! $link->active || ! $link->authorized || $link->generation < 1 || AccountState::Active !== $snapshot->state ) {
 				return null; }
 			return array( $link, $snapshot );

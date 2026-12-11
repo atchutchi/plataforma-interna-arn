@@ -9,6 +9,8 @@ namespace Arn\Intranet\Identity\Institutional;
 
 use Arn\Intranet\Identity\{IdentityWpdb, WpdbIdentityLinkRepository};
 use Arn\Intranet\Authorization\Storage\AuthorizationSchema;
+use Arn\Intranet\Calendar\EventSchema;
+use Arn\Intranet\F112\Configuration;
 use RuntimeException;
 // phpcs:disable Squiz.Commenting, WordPress.Security.EscapeOutput.ExceptionNotEscaped, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 final class MigrationRunner {
@@ -24,10 +26,12 @@ final class MigrationRunner {
 		$links->validateInstallation();
 		$auth->missingTables();
 		$communications = \Arn\Intranet\Communications\InstitutionalPanel::enabled() ? new \Arn\Intranet\Communications\NoticeSchema( $this->database ) : null;
+		$calendar       = Configuration::institutionalCalendar() ? new EventSchema( $this->database ) : null;
 		$records        = $this->receipts->all();
 		$last           = end( $records );
-		$resume         = is_array( $last ) && $last['backup_ref'] === $backup_ref && in_array( $last['phase'], array( 'started', 'identity', 'authorization', 'communications' ), true );
+		$resume         = is_array( $last ) && $last['backup_ref'] === $backup_ref && in_array( $last['phase'], array( 'started', 'identity', 'authorization', 'communications', 'calendar' ), true );
 		$communications?->missingTables( $resume );
+		$calendar?->missingTables( $resume );
 		$this->receipts->append( 'started', $actor, $backup_ref );
 		$links->installSchema( false );
 		$links->migrateGenerations();
@@ -37,6 +41,10 @@ final class MigrationRunner {
 		if ( null !== $communications ) {
 			$communications->installInstitutional( $this->gate );
 			$this->receipts->append( 'communications', $actor, $backup_ref );
+		}
+		if ( null !== $calendar ) {
+			$calendar->installInstitutional( $this->gate, $resume );
+			$this->receipts->append( 'calendar', $actor, $backup_ref );
 		}
 		$result = ( new MigrationPreflight( $this->database ) )->inspect();
 		if ( 'current' !== $result['identity'] || 'current' !== $result['authorization'] ) {
@@ -62,6 +70,15 @@ final class MigrationRunner {
 			$latest  = $started ? end( $started ) : count( $phases );
 			if ( ! in_array( 'communications', array_slice( $phases, $latest ), true ) ) {
 				throw new RuntimeException( 'Aplicação do painel ainda não confirmada.' );
+			}
+		}
+		if ( Configuration::institutionalCalendar() ) {
+			( new EventSchema( $this->database ) )->assertReady();
+			$phases  = array_column( $records, 'phase' );
+			$started = array_keys( $phases, 'started', true );
+			$latest  = $started ? end( $started ) : count( $phases );
+			if ( ! in_array( 'calendar', array_slice( $phases, $latest ), true ) ) {
+				throw new RuntimeException( 'Aplicação do Calendário ainda não confirmada.' );
 			}
 		}
 		$this->receipts->append( 'released', $actor, $last['backup_ref'] );

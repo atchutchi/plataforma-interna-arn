@@ -39,8 +39,16 @@ if ( 'list' !== $view ) :
 if ( 'list' === $view ) :
 	?>
 	<p><?php echo esc_html( $calendar ? 'Consulta os próximos eventos e recupera o histórico da tua comunidade.' : 'Consulta as comunicações publicadas para ti e para a tua equipa.' ); ?></p><?php endif; ?>
-<p class="arn-f112-local">Laboratório local. Conteúdo e contas fictícios.</p>
-<nav class="arn-f112-actions" aria-label="Vistas de consulta"><a href="<?php echo esc_url( $base ); ?>">Ver <?php echo esc_html( strtolower( $f112_title ) ); ?></a><a href="<?php echo esc_url( add_query_arg( 'notices', '1', $base ) ); ?>">Avisos internos</a></nav></header>
+<?php $institutional_calendar = $calendar && \Arn\Intranet\F112\Configuration::institutionalCalendar(); ?>
+<?php
+if ( ! $institutional_calendar ) :
+	?>
+	<p class="arn-f112-local">Laboratório local. Conteúdo e contas fictícios.</p><?php endif; ?>
+<nav class="arn-f112-actions" aria-label="Vistas de consulta"><a href="<?php echo esc_url( $base ); ?>">Ver <?php echo esc_html( strtolower( $f112_title ) ); ?></a>
+<?php
+if ( ! $institutional_calendar ) :
+	?>
+	<a href="<?php echo esc_url( add_query_arg( 'notices', '1', $base ) ); ?>">Avisos internos</a><?php endif; ?></nav></header>
 <?php if ( 'detail' === $view ) : ?>
 <article class="arn-f112-detail"><div class="arn-f112-meta"><span><?php echo esc_html( $data['audience'] ); ?></span><span>Versão <?php echo esc_html( (string) $data['version'] ); ?></span><span>Publicado em <?php echo esc_html( gmdate( 'd/m/Y H:i', $data['published_at'] ) ); ?> UTC</span></div>
 	<?php

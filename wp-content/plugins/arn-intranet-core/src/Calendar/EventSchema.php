@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Arn\Intranet\Calendar;
 
 use Arn\Intranet\F112\Configuration;
+use Arn\Intranet\Identity\Institutional\MaintenanceGate;
 use Arn\Intranet\Identity\IdentityWpdb;
 use RuntimeException;
 
@@ -97,6 +98,18 @@ final class EventSchema {
 		if ( ! Configuration::current( 'calendar' ) || ! defined( 'WP_CLI' ) || true !== WP_CLI || ! current_user_can( 'manage_options' ) ) {
 			throw new RuntimeException( 'Instalação de eventos recusada.' );
 		}
+		$this->installTables( false );
+	}
+
+	public function installInstitutional( MaintenanceGate $gate, bool $resume ): void {
+		$gate->assertExclusive();
+		if ( ! Configuration::institutionalCalendar() ) {
+			throw new RuntimeException( 'Calendário institucional desactivado.' );
+		}
+		$this->installTables( $resume );
+	}
+
+	public function missingTables( bool $resume ): array {
 		$missing = array();
 		foreach ( $this->definitions() as $part => $fields ) {
 			$exists = $this->rows( $this->database->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s', $this->table( $part ) ) );
@@ -106,10 +119,14 @@ final class EventSchema {
 				$this->assertTable( $part, $fields );
 			}
 		}
-		if ( $missing && count( $missing ) !== count( $this->definitions() ) ) {
+		if ( ! $resume && $missing && count( $missing ) !== count( $this->definitions() ) ) {
 			throw new RuntimeException( 'Instalação de eventos parcial recusada.' );
 		}
-		foreach ( $missing as $part ) {
+		return $missing;
+	}
+
+	private function installTables( bool $resume ): void {
+		foreach ( $this->missingTables( $resume ) as $part ) {
 			$columns = array();
 			foreach ( $this->definitions()[ $part ] as $name => [$type, $nullable, $collation, $auto] ) {
 				$sql = $this->database->prepare( '%i ', $name ) . $type;

@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "./components/ui/carousel"
 
 type Notice = { id: number; title: string; body: string; version: number; cover?: string }
-type Data = { notices: Notice[]; home_url: string; next_url: string | null; logout_url: string; logo_url: string }
+type Data = { notices: Notice[]; home_url: string; next_url: string | null; logout_url: string; logo_url: string; calendar_url?: string }
 
 function coverArt(notice: Notice) {
   return notice.cover || (notice.id % 2 ? "antena" : "leitura")
@@ -41,6 +41,7 @@ function Panel({ data }: { data: Data }) {
     <div className="panel-workspace">
       <header className="panel-topbar"><a className="panel-mobile-brand" href={data.home_url}><img src={data.logo_url} alt="ARN" />Intranet</a><span>Plataforma ARN <ChevronRight size={14} /> Painel</span><Button variant="ghost" asChild><a href={data.logout_url}><LogOut />Terminar sessão</a></Button></header>
       <main id="main" tabIndex={-1}>
+        {data.calendar_url && <Button variant="outline" asChild><a href={data.calendar_url}>Calendário</a></Button>}
         <section className="panel-intro"><h1>Comunicados</h1>
           <label className="panel-search"><Search size={19} /><span className="sr-only">Pesquisar nesta página de comunicados</span><input type="search" placeholder="Pesquisar nesta página…" value={query} onChange={e => setQuery(e.target.value)} /></label>
         </section>
